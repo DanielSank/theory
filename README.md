@@ -1,29 +1,56 @@
 # theory
 
 Welcome to my repository of math and physics theory.
-If something won't build, doesn't make sense, or if you would like to ask any questions at all about this repository, simply [file an issue](https://github.com/DanielSank/theory/issues) :D
-
-## Download
-
-If you're not using Git, click the green "Clone or download" button and then choose "Download ZIP". If you are using Git, you know what to do.
+If something won't build, doesn't make sense, or if you would like to ask any questions at all about this repository, [file an issue](https://github.com/DanielSank/theory/issues).
 
 ## Building
 
-The LaTeX documents in this repository should build with any standard LaTeX installation, using `pdflatex`.
-Image files are stored mostly as SVG, and in order to build the documents the images must first be converted to PDF.
-To do this, ensure that your system has `python3` and `inkscape`.
-Then, while in the directory continaing the document you want to build, run `/bin/make-figures`.
-It may be convenient to add this repository's `/bin/` directory to your `PATH`.
+1. `cd` to the directory containing the document's `main.tex`.
+1. `$ make-figures-all`
+1. `$ texbuild`
+1. The result is in `texbuild-out/main.pdf`.
+
+It may be convenient to add this repository's `bin/` directory to your `PATH`.
+
+### Requirements
+
+1. `pdflatex`
+1. `inkscape`
+1. `python3` with `texbuild`, `schemdraw`, and `matplotlib`.
+
+### Images
+
+`pdflatex` directly supports PDF, PNG, and JPEG, so no special treatment is needed; just include those files normally.
+
+We provide some support for other images.
+* `bin/svg-to-pdf` converts all SVG files in the working directory to PDF.
+* `bin/make-figures-all` runs in the working directory and all subdirectories, following symlinks, doing the following:
+  * Runs the `make-figures` executable in each directory, if it exists. This is meant to produce images from code.
+  * Runs `bin/svg-to-pdf` if any SVG files are discovered.
 
 ## Style guide
 
-### Files
+### Files and directories
 
-* Directory names are `AllCapsCamelCase`.
+1. Directories are `AllCapsCamelCase` with the following exceptions:
+    1. Directories under `Book/` are `lower-case-hyphenated`.
+    1. `Presentations/*` directories.
+    1. `bin/`
 
-* File names are `lower_case_with_underscores`. Acronyms are fine in file names, e.g. `SNR_calculation.tex`.
+1. Executable files are `lower-case-hyphenated`.
+
+1. Other files are `lower_case_with_underscores`. Acronyms are fine in file names, e.g. `SNR_calculation.tex`.
+
+1. Each note should have a `main.tex` containing the preamble and `content.tex` containing actual TeX. This is done so that the book can include content from smaller notes.
+
+1. `Bibliography/references_main.bib` is the main bibliography.
+
+1. `TeX/*` contains macros and packages.
 
 ### TeX
+
+1. One sentence per line.
+1. Two space indentation in equations.
 
 
 #### Equation formatting
@@ -35,7 +62,7 @@ It may be convenient to add this repository's `/bin/` directory to your `PATH`.
 
 #### Aligned equation formatting
 ```
-begin{align}
+\begin{align}
   f(x)
   &= \int_0^x \cos(y) \, dy \\
   &= \sin(x)
@@ -47,11 +74,14 @@ begin{align}
 Label equations like this:
 ```
 \begin{equation}
-  f(x) = \sinx(x) \label{eq:source.name}
+  f(x) = \sin(x) \label{eq:name}
 \end{equation}
 ```
 Refer to equations like this
 ```
-Let's refer to Eq.~(\ref{eq:source.name})
+Let's refer to Eq.~(\ref{eq:name})
 
 ```
+The repo uses [texbuild](https://github.com/DanielSank/texbuild) for import/export semantics.
+See the documentation there for examples.
+Some notes use `\label` and `\ref` semantics that predate texbuild and could be updated.
