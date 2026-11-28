@@ -1,36 +1,56 @@
 #! /usr/bin/env python3
+"""Build all figures in the current directory and every directory below it.
+
+In each directory:
+  1. Run ./make-figures, if present, to generate figures from code.
+  2. Convert every SVG to PDF via svg-to-pdf.
+
+Symlinked directories are followed, so running this from Book/ builds the
+figures of every chapter source. Each real directory is processed once.
+Exits nonzero if any step fails.
+"""
 
 
-import pathlib
 import os
+import pathlib
+import subprocess
+import sys
 
 
-class change_dir:
-    original: pathlib.Path
-    target: pathlib.Path
+SKIP_DIRS = {".git", "texbuild-out"}
+SVG_TO_PDF = pathlib.Path(__file__).resolve().parent / "svg-to-pdf"
 
-    def __init__(self, directory: pathlib.Path) -> None:
-        self.target = directory.absolute()
-        self.original = pathlib.Path.cwd().absolute()
 
-    def __enter__(self) -> None:
-        os.chdir(self.target)
-
-    def __exit__(self, type, value, traceback) -> None:
-        del type, value, traceback
-        os.chdir(self.original)
+def find_directories(root: pathlib.Path) -> list[pathlib.Path]:
+    """All directories under root, following symlinks, each real one once."""
+    seen: set[pathlib.Path] = set()
+    found: list[pathlib.Path] = []
+    for dirpath, dirnames, _ in os.walk(root, followlinks=True):
+        real = pathlib.Path(dirpath).resolve()
+        if real in seen:
+            dirnames.clear()  # Already visited; also guards against cycles.
+            continue
+        seen.add(real)
+        found.append(real)
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+    return found
 
 
 def main() -> None:
-    for path in pathlib.Path(".").rglob("make-figures"):
-        with change_dir(path.parent.absolute()):
-            print(f"Executing {path.parent}/make-figures")
-            os.system("./make-figures")
+    failures: list[str] = []
+    for directory in find_directories(pathlib.Path(".")):
+        script = directory / "make-figures"
+        if script.is_file():
+            print(f"Executing {script}")
+            if subprocess.run(["./make-figures"], cwd=directory).returncode != 0:
+                failures.append(str(script))
+        if any(directory.glob("*.svg")):
+            if subprocess.run([str(SVG_TO_PDF)], cwd=directory).returncode != 0:
+                failures.append(f"{directory} (svg-to-pdf)")
 
-    for path in pathlib.Path(".").rglob("*.svg"):
-        print(f"Converting {path}")
-        with change_dir(path.parent.absolute()):
-            os.system(f"inkscape --export-filename={path.stem}.pdf {path.name}")
+    if failures:
+        print("\nFailures:", *failures, sep="\n  ", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

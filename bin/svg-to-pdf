@@ -1,0 +1,39 @@
+#! /usr/bin/env python3
+"""Convert every SVG file in a directory to PDF using Inkscape.
+
+Usage:
+    svg-to-pdf [DIRECTORY ...]
+
+With no arguments, converts SVGs in the current directory.
+Exits nonzero if any conversion fails.
+"""
+
+
+import pathlib
+import subprocess
+import sys
+
+
+def convert_directory(directory: pathlib.Path) -> bool:
+    """Convert all SVGs in a directory. Returns True if all succeeded."""
+    ok = True
+    for svg in sorted(directory.glob("*.svg")):
+        print(f"Converting {svg}")
+        result = subprocess.run(
+            ["inkscape", f"--export-filename={svg.stem}.pdf", svg.name],
+            cwd=directory,
+        )
+        if result.returncode != 0:
+            print(f"FAILED: {svg}", file=sys.stderr)
+            ok = False
+    return ok
+
+
+def main() -> None:
+    directories = [pathlib.Path(d) for d in sys.argv[1:]] or [pathlib.Path(".")]
+    ok = all([convert_directory(d) for d in directories])
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
