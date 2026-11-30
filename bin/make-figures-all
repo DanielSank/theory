@@ -5,8 +5,8 @@ In each directory:
   1. Run ./make-figures, if present, to generate figures from code.
   2. Convert every SVG to PDF via svg-to-pdf.
 
-Symlinked directories are followed, so running this from Book/ builds the
-figures of every chapter source. Each real directory is processed once.
+Symlinked directories are followed.
+
 Exits nonzero if any step fails.
 """
 

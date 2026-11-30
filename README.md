@@ -10,6 +10,9 @@ If something won't build, doesn't make sense, or if you would like to ask any qu
 1. `$ texbuild`
 1. The result is in `texbuild-out/main.pdf`.
 
+`make-figures-all` builds figures in the working directory and all subdirectories, recursively.
+If the document in the working directory pulls in sources from directories that aren't subdirectories, `make-figures-all` may miss figures.
+
 It may be convenient to add this repository's `bin/` directory to your `PATH`.
 
 ### Requirements

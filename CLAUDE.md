@@ -10,9 +10,9 @@ Everything there applies to Claude too; this file only adds what is specific to 
 
 ## Layout notes
 
-The book in `Book/` includes sources from topic directories via symlinks in `Book/<chapter>/` (e.g. `source`, `source-*`).
-Same thing for `Book/macros.tex` and `Book/references.bib`.
-To change book content, edit the files in the topic directory, not the symlinks.
+The Book pulls in sources from various other directories.
+To edit the book, mostly edit those other directories.
+Only work directly in Book directories for book-specific material like exercises.
 
 Notation is explained in `Book/notation/`.
 
