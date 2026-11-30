@@ -1,31 +1,38 @@
-import matplotlib.pyplot as plt
-import numpy as np
+#!/usr/bin/env python3
 
+from typing import Iterable
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+import numpy as np
 from scipy.special import erf, erfc
 
 RT2 = np.sqrt(2)
 two_rt_two = 2 * np.sqrt(2)
 
-def kept_data_fraction(snr, r):
+
+def kept_data_fraction(snr: float, r: np.ndarray) -> np.ndarray:
     return 1 - 0.5 * (
         erf(np.sqrt(snr)/2 + (r / two_rt_two)) +
         erf(-np.sqrt(snr)/2 + (r / two_rt_two))
     )
 
-def error_raw(snr):
+
+def error_raw(snr: float) -> float:
     return 0.5 * erfc(np.sqrt(snr) / 2)
 
-def error_post_selected(snr, r):
+
+def error_post_selected(snr: float, r: np.ndarray) -> np.ndarray:
     return 0.5 * erfc(np.sqrt(snr)/2 + r / two_rt_two)
 
-def fidelity_gain(snr, r):
+
+def fidelity_gain(snr: float, r: np.ndarray) -> np.ndarray:
     return (1 - error_post_selected(snr, r)) / (1 - error_raw(snr))
 
 
-def go():
-    _, ax = plt.subplots()
+def figure_snr_gain(snrs: Iterable[float]) -> Figure:
+    fig, ax = plt.subplots()
     rs = np.linspace(1, 6)
-    for snr in [4, 8, 12, 16]:
+    for snr in snrs:
         fidelity_gain = (1 - error_post_selected(snr, rs)) / (1 - error_raw(snr))
         stats_loss = np.sqrt(kept_data_fraction(snr, rs))
         plt.plot(
@@ -36,24 +43,35 @@ def go():
     plt.grid()
     plt.xlabel('r')
     plt.ylabel('supremacy SNR gain')
+    return fig
 
-def compare(snrs):
-    _, axes = plt.subplots(2, 1)
+
+def figure_compare(snrs: Iterable[float]) -> Figure:
+    fig, axes = plt.subplots(2, 1)
     rs = np.linspace(0, 6)
     for snr in snrs:
         axes[0].plot(
             rs,
             fidelity_gain(snr, rs) - 1,
             label='SNR={}'.format(snr),)
-        axes[0].set_xlabel('r')
-        axes[0].set_ylabel('fidelity fractional increase')
-        axes[0].grid()
 
         axes[1].plot(
             rs,
             np.sqrt(kept_data_fraction(snr, rs)),
             label='SNR={}'.format(snr),)
-        axes[1].set_xlabel('r')
-        axes[1].set_ylabel('fraction of data kept')
-        axes[1].grid()
-        axes[1].legend(loc='lower left')
+
+    fig.set_size_inches(6, 6)
+    axes[0].set_xlabel('r')
+    axes[0].set_ylabel('fidelity fractional increase')
+    axes[1].set_xlabel('r')
+    axes[1].set_ylabel('fraction of data kept')
+    for ax in axes:
+        ax.grid()
+        ax.legend(loc='lower left')
+    return fig
+
+
+if __name__ == "__main__":
+    snrs=[2, 8, 12, 16]
+    figure_snr_gain(snrs=snrs).savefig("snr_gain.pdf", dpi=300)
+    figure_compare(snrs=snrs).savefig("compare.pdf", dpi=300)
