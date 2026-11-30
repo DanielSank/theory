@@ -1,5 +1,8 @@
+#!/usr/bin/env python3
+
 import numpy as np
 import matplotlib.pyplot as plt
+
 pi = np.pi
 
 
@@ -27,23 +30,25 @@ def leakage_data(xi, k_max, window=square_window_k):
 
 
 def plot(xi, k_max):
-    marker_size = 18
+    marker_size = 10
 
     ks, k_continuous, unshifted_data, shifted_data = leakage_data(xi, k_max)
 
     fig = plt.figure()
     ax = fig.add_subplot(111)
 
-    ax.plot(k_continuous, shifted_data[1], 'b-', linewidth=3,
+    ax.plot(k_continuous, shifted_data[1], 'b-', linewidth=1,
             label=r'$\xi={}$'.format(xi))
     ax.plot(ks, shifted_data[0], 'b.', markersize=marker_size)
-    ax.plot(k_continuous, unshifted_data[1], 'k--', linewidth=3, alpha=0.7,
+    ax.plot(k_continuous, unshifted_data[1], 'k--', linewidth=1, alpha=0.7,
             label=r'$\xi={}$'.format(0))
     ax.plot(ks, unshifted_data[0], 'k.', markersize=marker_size, alpha=0.7)
     ax.plot(0, 1, 'k.', markersize=marker_size, alpha=0.7)
 
     ax.grid()
     ax.legend()
+    ax.set_xlabel("$k$")
+    return fig
 
 
 def plot_squared(xi, k_max):
@@ -62,3 +67,9 @@ def plot_squared(xi, k_max):
             markersize=marker_size, alpha=0.7)
 
     plt.grid()
+
+
+if __name__ == "__main__":
+    xi = 0.2
+    k_max = 10
+    plot(xi, k_max).savefig("spectral_leakage.pdf", dpi=300)
