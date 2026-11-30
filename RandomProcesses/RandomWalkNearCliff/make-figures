@@ -1,5 +1,8 @@
+#!/usr/bin/env python3
+
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 
 
 LABEL_FONT_SIZE = 40
@@ -94,30 +97,46 @@ def F_minus_one(p, z):
     return P_minus_one(p, z) / P_zero(p, z)
 
 
-def plot_F_minus_one(ps, zs):
+def plot_F_minus_one(ps, zs) -> Figure:
     fig = plt.figure()
     ax = fig.add_subplot(111)
     for z in zs:
-        plt.plot(ps, F_minus_one(ps, z), label='$z={}$'.format(z),
-                 linewidth=4)
-    make_presentable(ax,
-                     xlabel='$p$',
-                     ylabel='Absorption probability')
-    return ax
+        plt.plot(
+            ps,
+            F_minus_one(ps, z),
+            label='$z={}$'.format(z),
+            linewidth=4,
+        )
+    ax.set_xlabel("$p$")
+    ax.set_ylabel("Absorption probability")
+    ax.grid()
+    fig.set_size_inches(6, 4)
+    ax.legend(loc="upper left")
+    return fig
 
 
-def plot_P(ps, zs):
+def plot_P(ps, zs) -> Figure:
     colors = ['b', 'g', 'r', 'k', 'y']
     fig = plt.figure()
     ax = fig.add_subplot(111)
     for z, color in zip(zs, colors):
-        plt.semilogy(ps, P_minus_one(ps, z),
+        plt.semilogy(ps,
+                     P_minus_one(ps, z),
                      color+'-',
                      label='$z={}$'.format(z),
-                     linewidth=4)
-        plt.semilogy(ps, P_zero(ps, z),
+                     linewidth=4,
+        )
+        plt.semilogy(ps,
+                     P_zero(ps, z),
                      color+'--',
-                     linewidth=4)
-        make_presentable(ax,
-                         xlabel='$p$',
-                         ylabel='Generating function value')
+                     linewidth=4,
+        )
+    make_presentable(ax, xlabel='$p$', ylabel='Generating function value')
+    return fig
+
+
+if __name__ == "__main__":
+    ps = np.linspace(0, 1, 501)
+    zs = [0.4, 0.8, 0.99, 1, 1.01]
+    plot_F_minus_one(ps, zs).savefig("cliff.pdf", dpi=300)
+    plot_P(ps, zs).savefig("P.pdf", dpi=300)
